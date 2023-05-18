@@ -1,9 +1,5 @@
 #cloud-config
 autoinstall:
-  identity:
-      hostname: xubuntu
-      username: root
-      password: $2b$05$GjntP.Vp6Ap0KLQpymJ.2utnNxR3Ju/lYQfl7GhGXpn9vwqREVL56
   debconf-selections: |
     choose-mirror-bin mirror/http/proxy string
     popularity-contest popularity-contest/participate boolean false
@@ -12,19 +8,22 @@ autoinstall:
     sslh sslh/inetd_or_standalone select standalone
   keyboard:
     layout: us
-  locale: en_US
-  network:
-    ethernets:
-      eth0: {}
-    version: 2
+  locale: en_US.UTF-8
   storage:
     layout:
       name: direct
+  early-commands:
+    # otherwise packer tries to connect and exceed max attempts:
+    - systemctl stop ssh.service
+    - systemctl stop ssh.socket
   ssh:
     install-server: yes
-    allow-pw: no
+    allow-pw: yes
   user-data:
-    disable_root: false
+    users:
+      - name: root
+        plain_text_passwd: toor
+        lock_passwd: false
   late-commands:
-    - sed -i 's/#PermitRootLogin.*/PermitRootLogin yes/g' /etc/ssh/sshd_config
+    - echo "@reboot root sed -i 's/#PermitRootLogin.*/PermitRootLogin yes/g' /etc/ssh/sshd_config" > /etc/cron.d/permit_root_login
   version: 1
