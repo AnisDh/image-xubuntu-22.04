@@ -1,14 +1,5 @@
 #cloud-config
 autoinstall:
-  debconf-selections: |
-    choose-mirror-bin mirror/http/proxy string
-    popularity-contest popularity-contest/participate boolean false
-    kismet kismet/install-setuid boolean false
-    kismet kismet/install-users string
-    sslh sslh/inetd_or_standalone select standalone
-  keyboard:
-    layout: us
-  locale: en_US.UTF-8
   storage:
     layout:
       name: direct
@@ -25,5 +16,5 @@ autoinstall:
         plain_text_passwd: toor
         lock_passwd: false
   late-commands:
-    - echo "@reboot root sed -i 's/#PermitRootLogin.*/PermitRootLogin yes/g' /etc/ssh/sshd_config" > /etc/cron.d/permit_root_login
+    - sed -i 's/#PermitRootLogin.*/PermitRootLogin yes/g' /target/etc/ssh/sshd_config
   version: 1

@@ -124,9 +124,9 @@
     },
     {
       "scripts": [
-        "scripts/fixes.sh",
         "scripts/vnc.sh",
         "scripts/vnccopypaste.sh",
+        "scripts/fixes.sh",
         "scripts/cleanup.sh"
       ],
       "type": "shell"
