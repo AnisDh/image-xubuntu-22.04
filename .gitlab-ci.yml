@@ -9,3 +9,14 @@ variables:
   TYPE: "linux"
   DISTRO: "ubuntu"
   GUI_ACCESS: "true"
+
+build-vbox:
+  script:
+    - wget -q "https://cloud-images.ubuntu.com/jammy/current/jammy-server-cloudimg-amd64.ova"
+    # workaround for https://github.com/hashicorp/packer-plugin-virtualbox/issues/108 - start
+    - vboxmanage import --vsys 0 --vmname ubuntu-jammy "./jammy-server-cloudimg-amd64.ova"
+    - vboxmanage storagectl ubuntu-jammy --name IDE --rename "IDE Controller"
+    - vboxmanage export ubuntu-jammy -o "./jammy-fixed.ova"
+    - vboxmanage unregistervm ubuntu-jammy --delete
+    # workaround for https://github.com/hashicorp/packer-plugin-virtualbox/issues/108 - end
+    - packer build -only=virtualbox-ovf.vbox -var ova_source_path="./jammy-fixed.ova" $NAME.pkr.hcl
