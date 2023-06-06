@@ -20,3 +20,7 @@ build-vbox:
     - vboxmanage unregistervm ubuntu-jammy --delete
     # workaround for https://github.com/hashicorp/packer-plugin-virtualbox/issues/108 - end
     - packer build -only=virtualbox-ovf.vbox -var ova_source_path="./jammy-fixed.ova" $NAME.pkr.hcl
+
+build-qemu:
+  script:
+    - packer build -only=qemu.qemu $NAME.pkr.hcl
