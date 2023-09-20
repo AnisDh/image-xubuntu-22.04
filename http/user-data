@@ -11,6 +11,7 @@ autoinstall:
     install-server: yes
     allow-pw: yes
   network:
+    version: 2
     ethernets:
       all:
         match:
