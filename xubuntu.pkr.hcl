@@ -115,7 +115,7 @@ variable "ova_source_path" {
 # source. Read the documentation for source blocks here:
 # https://www.packer.io/docs/templates/hcl_templates/blocks/source
 source "qemu" "qemu" {
-  boot_command        = ["<wait>c<wait>set gfxpayload=keep<enter><wait>linux /casper/vmlinuz quiet autoinstall ds=nocloud-net\\;s=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ ---<enter><wait>initrd /casper/initrd<wait><enter><wait>boot<enter>"]
+  boot_command        = ["<wait>c<wait>set gfxpayload=keep<enter><wait2>linux /casper/vmlinuz quiet autoinstall ds=nocloud-net\\;s=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ ---<enter><wait5>initrd /casper/initrd<wait><enter><wait>boot<enter>"]
   boot_key_interval   = "10ms"
   boot_wait           = "${var.boot_wait}"
   disk_interface      = "virtio-scsi"

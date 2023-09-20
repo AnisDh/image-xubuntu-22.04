@@ -10,6 +10,12 @@ autoinstall:
   ssh:
     install-server: yes
     allow-pw: yes
+  network:
+    ethernets:
+      all:
+        match:
+          name: "*"
+        dhcp4: yes
   user-data:
     users:
       - name: root
