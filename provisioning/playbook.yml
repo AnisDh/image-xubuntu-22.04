@@ -1,0 +1,29 @@
+- name: Hello world
+  hosts: image-test
+  gather_facts: no
+  become: yes
+  tasks:
+    - name: Wait for connection
+      wait_for_connection:
+        timeout: 600
+
+    - name: Gather facts
+      setup:
+
+    - name: Gather services facts
+      service_facts:
+  
+    - name: Print hello world
+      debug:
+
+    - name: Add user test
+      user:
+        name: test
+        password: "{{ 'test' | password_hash }}"
+        shell: /bin/bash
+
+    - name: Allow test user to have passwordless sudo
+      lineinfile:
+        dest: /etc/sudoers
+        line: 'test ALL=(ALL) NOPASSWD: ALL'
+        validate: 'visudo -cf %s'
