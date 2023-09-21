@@ -7,3 +7,4 @@ echo 'lightdm shared/default-x-display-manager select lightdm' | debconf-set-sel
 DEBIAN_FRONTEND=noninteractive apt-get install -y xubuntu-desktop
 sed -i 's/mesg n || true.*/tty -s \&\& mesg n || true/g' /root/.profile
 
+snap install firefox
