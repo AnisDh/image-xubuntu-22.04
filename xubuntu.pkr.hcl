@@ -225,12 +225,12 @@ build {
   }
 
   provisioner "shell" {
-    only    = ["qemu"]
+    only    = ["qemu.qemu"]
     scripts = ["scripts/packages.sh", "scripts/fixesQEMU.sh"]
   }
 
   provisioner "shell" {
-    only    = ["vbox"]
+    only    = ["virtualbox-iso.vbox"]
     scripts = ["scripts/addVagrantUser.sh", "scripts/guestAdditions.sh", "scripts/fixesVBox.sh"]
   }
 
@@ -239,7 +239,7 @@ build {
   }
 
   post-processor "vagrant" {
-    only                 = ["vbox"]
+    only                 = ["virtualbox-iso.vbox"]
     output               = "target-vbox/xubuntu.box"
     vagrantfile_template = "Vagrantfile-template"
   }
