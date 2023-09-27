@@ -13,7 +13,7 @@ Vagrant.configure("2") do |config|
   end
 
   config.vm.provision :ansible do |ansible|
-    ansible.playbook = "provisining/playbook.yml"
+    ansible.playbook = "provisioning/playbook.yml"
     ansible.verbose = true
     ansible.extra_vars = {
       ansible_python_interpreter: "/usr/bin/python3",
