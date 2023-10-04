@@ -213,7 +213,7 @@ source "virtualbox-iso" "vbox" {
 # documentation for build blocks can be found here:
 # https://www.packer.io/docs/templates/hcl_templates/blocks/build
 build {
-  sources = ["source.qemu.qemu", "source.virtualbox-iso.vbox"]
+  sources = ["source.qemu.qemu"]
 
   provisioner "file" {
     destination = "/tmp/cloud.cfg"
@@ -225,24 +225,13 @@ build {
   }
 
   provisioner "shell" {
-    only    = ["qemu.qemu"]
     scripts = ["scripts/packages.sh", "scripts/fixesQEMU.sh"]
-  }
-
-  provisioner "shell" {
-    only    = ["virtualbox-iso.vbox"]
-    scripts = ["scripts/addVagrantUser.sh", "scripts/guestAdditions.sh", "scripts/fixesVBox.sh"]
   }
 
   provisioner "shell" {
     scripts = ["scripts/vnc.sh", "scripts/vnccopypaste.sh", "scripts/fixes.sh", "scripts/cleanup.sh"]
   }
 
-  post-processor "vagrant" {
-    only                 = ["virtualbox-iso.vbox"]
-    output               = "target-vbox/xubuntu.box"
-    vagrantfile_template = "Vagrantfile-template"
-  }
 }
 
 build {
@@ -250,6 +239,16 @@ build {
 
    provisioner "shell" {
      scripts = ["scripts/zerodisk.sh", "scripts/vagrant.sh"]
+   }
+
+   provisioner "shell" {
+     scripts = ["scripts/desktop.sh"]
+     execute_command = "sudo -S sh -c '{{ .Vars }} {{ .Path }}'"
+   }
+
+   provisioner "shell" {
+    scripts = ["scripts/fixesVBox.sh", "scripts/fixes.sh", "scripts/cleanup.sh"]
+    execute_command = "sudo -S sh -c '{{ .Vars }} {{ .Path }}'"
    }
 
    post-processor "vagrant" {
