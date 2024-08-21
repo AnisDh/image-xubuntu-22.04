@@ -15,6 +15,23 @@
 # views them; you can change their type later on. Read the variables type
 # constraints documentation
 # https://www.packer.io/docs/templates/hcl_templates/variables#type-constraints for more info.
+packer {
+  required_plugins {
+    vagrant = {
+      source  = "github.com/hashicorp/vagrant"
+      version = "~> 1"
+    }
+    qemu = {
+      source  = "github.com/hashicorp/qemu"
+      version = "~> 1"
+    }
+    virtualbox = {
+      version = "~> 1"
+      source  = "github.com/hashicorp/virtualbox"
+    }
+  }
+}
+
 variable "boot_wait" {
   type    = string
   default = "10s"
@@ -52,12 +69,12 @@ variable "http_port_min" {
 
 variable "iso_checksum" {
   type    = string
-  default = "a4acfda10b18da50e2ec50ccaf860d7f20b389df8765611142305c0e911d16fd"
+  default = "45f873de9f8cb637345d6e66a583762730bbea30277ef7b32c9c3bd6700a32b2"
 }
 
 variable "iso_url" {
   type    = string
-  default = "https://www.releases.ubuntu.com/jammy/ubuntu-22.04.3-live-server-amd64.iso"
+  default = "https://www.releases.ubuntu.com/jammy/ubuntu-22.04.4-live-server-amd64.iso"
 }
 
 variable "memory_size" {
@@ -106,7 +123,7 @@ variable "vnc_vrdp_port" {
 }
 
 variable "ova_source_path" {
-  type = string
+  type    = string
   default = "https://cloud-images.ubuntu.com/jammy/current/jammy-server-cloudimg-amd64.ova"
 }
 
@@ -143,42 +160,42 @@ source "qemu" "qemu" {
 }
 
 variable "vbox_ssh_username" {
-  type = string
+  type    = string
   default = "user"
 }
 
 variable "vbox_ssh_password" {
-  type = string
-  default = "password"
+  type      = string
+  default   = "password"
   sensitive = true
 }
 
 variable "data_directory" {
-  type = string
+  type    = string
   default = "./vm_data"
 }
 
 variable "vm_cpu_cores" {
-  type = number
+  type    = number
   default = 2
 }
 
 variable "vm_mem_size" {
-  type = number
+  type    = number
   default = 2048
 }
 
 source "virtualbox-ovf" "vbox" {
-  vm_name = var.vm_name
+  vm_name     = var.vm_name
   source_path = var.ova_source_path
   # checksum = var.ova_source_checksum
-  headless = var.headless
-  cd_files = ["${var.data_directory}/*"]
-  cd_label = "cidata"
-  ssh_password = var.vbox_ssh_password
-  ssh_username = var.vbox_ssh_username
-  ssh_port = 22
-  ssh_timeout = "30m"
+  headless         = var.headless
+  cd_files         = ["${var.data_directory}/*"]
+  cd_label         = "cidata"
+  ssh_password     = var.vbox_ssh_password
+  ssh_username     = var.vbox_ssh_username
+  ssh_port         = 22
+  ssh_timeout      = "30m"
   shutdown_command = "sudo -S -E shutdown -P now"
   shutdown_timeout = "5m"
   vboxmanage = [
@@ -235,25 +252,25 @@ build {
 }
 
 build {
-   sources = ["source.virtualbox-ovf.vbox"]
+  sources = ["source.virtualbox-ovf.vbox"]
 
-   provisioner "shell" {
-     scripts = ["scripts/zerodisk.sh", "scripts/vagrant.sh"]
-   }
+  provisioner "shell" {
+    scripts = ["scripts/zerodisk.sh", "scripts/vagrant.sh"]
+  }
 
-   provisioner "shell" {
-     scripts = ["scripts/desktop.sh"]
-     execute_command = "sudo -S sh -c '{{ .Vars }} {{ .Path }}'"
-   }
-
-   provisioner "shell" {
-    scripts = ["scripts/fixesVBox.sh", "scripts/fixes.sh", "scripts/cleanup.sh"]
+  provisioner "shell" {
+    scripts         = ["scripts/desktop.sh"]
     execute_command = "sudo -S sh -c '{{ .Vars }} {{ .Path }}'"
-   }
+  }
 
-   post-processor "vagrant" {
-     #only                 = ["vbox"]
-     output               = "target-vbox/xubuntu.box"
-     vagrantfile_template = "Vagrantfile-template"
-   }
+  provisioner "shell" {
+    scripts         = ["scripts/fixesVBox.sh", "scripts/fixes.sh", "scripts/cleanup.sh"]
+    execute_command = "sudo -S sh -c '{{ .Vars }} {{ .Path }}'"
+  }
+
+  post-processor "vagrant" {
+    #only                 = ["vbox"]
+    output               = "target-vbox/xubuntu.box"
+    vagrantfile_template = "Vagrantfile-template"
+  }
 }
