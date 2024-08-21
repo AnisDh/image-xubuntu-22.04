@@ -24,3 +24,6 @@ build-vbox:
 build-qemu:
   script:
     - packer build -only=qemu.qemu $NAME.pkr.hcl
+    - gitlab-tofu destroy
+    - gitlab-tofu plan -target=module.topology.openstack_images_image_v2.test_image
+    - gitlab-tofu apply
